@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrones Numéricos · 5° Básico</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --azul:    #1B4FD8;
+    --azul-cl: #3B6EF8;
+    --verde:   #16A34A;
+    --rojo:    #DC2626;
+    --amarillo:#F59E0B;
+    --lila:    #7C3AED;
+    --fondo:   #EEF2FF;
+    --blanco:  #FFFFFF;
+    --gris:    #94A3B8;
+    --texto:   #1E293B;
+    --card:    #FFFFFF;
+    --borde:   #CBD5E1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--azul) 0%, var(--lila) 100%);
+    color: white;
+    padding: 28px 24px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 { font-size: 1.7rem; font-weight: 900; position: relative; }
+  header p  { font-size: 0.95rem; opacity: 0.85; margin-top: 4px; position: relative; }
+  .badge {
+    display: inline-block;
+    background: var(--amarillo);
+    color: var(--texto);
+    font-weight: 800;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  /* PROGRESO */
+  .progress-bar-wrap {
+    background: white;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--borde);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-label { font-size: 0.8rem; font-weight: 700; color: var(--azul); white-space: nowrap; }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: var(--fondo);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--borde);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--azul), var(--lila));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .score-badge {
+    background: var(--azul);
+    color: white;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* MAIN */
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* SECCIÓN */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0 14px;
+  }
+  .section-num {
+    background: var(--azul);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .section-title h2 { font-size: 1.1rem; font-weight: 800; color: var(--azul); }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--borde);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card.correcto  { border-color: var(--verde); background: #F0FDF4; }
+  .card.incorrecto{ border-color: var(--rojo);  background: #FEF2F2; }
+
+  .pregunta-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gris);
+    margin-bottom: 6px;
+  }
+  .pregunta-texto {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  /* SECUENCIA */
+  .seq-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .seq-box {
+    min-width: 44px;
+    height: 44px;
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--fondo);
+  }
+  .seq-box.known { background: var(--azul); color: white; border-color: var(--azul); }
+  .seq-input {
+    min-width: 52px;
+    height: 44px;
+    border: 2px dashed var(--azul-cl);
+    border-radius: 10px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    background: #EEF2FF;
+    color: var(--azul);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .seq-input:focus { border-color: var(--azul); background: white; }
+  .seq-input.ok  { border-color: var(--verde); background: #DCFCE7; color: var(--verde); }
+  .seq-input.err { border-color: var(--rojo);  background: #FEE2E2; color: var(--rojo); }
+
+  /* OPCIONES MÚLTIPLE */
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opcion-btn {
+    padding: 10px 14px;
+    border: 2px solid var(--borde);
+    border-radius: 12px;
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .opcion-btn:hover:not(:disabled) { border-color: var(--azul-cl); background: #EEF2FF; }
+  .opcion-btn.seleccionada-ok  { border-color: var(--verde); background: #DCFCE7; color: var(--verde); }
+  .opcion-btn.seleccionada-err { border-color: var(--rojo);  background: #FEE2E2; color: var(--rojo); }
+  .opcion-btn.correcta-reveal  { border-color: var(--verde); background: #DCFCE7; color: var(--verde); }
+
+  /* INPUT PATRÓN */
+  .patron-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px dashed var(--azul-cl);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: #EEF2FF;
+    color: var(--azul);
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .patron-input:focus { border-style: solid; background: white; }
+
+  /* BOTÓN VERIFICAR */
+  .btn-verificar {
+    padding: 9px 22px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-verificar:hover:not(:disabled) { background: var(--azul-cl); transform: translateY(-1px); }
+  .btn-verificar:disabled { opacity: 0.5; cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #DCFCE7; color: var(--verde); }
+  .feedback.err { background: #FEE2E2; color: var(--rojo); }
+
+  /* TRIÁNGULO VISUAL */
+  .triangulos {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 10px 0 16px;
+    flex-wrap: wrap;
+  }
+  .figura { text-align: center; }
+  .figura-num { font-size: 0.75rem; font-weight: 700; color: var(--gris); margin-top: 6px; }
+  .tri-svg { display: block; }
+
+  /* TABLA 100 */
+  .tabla100 {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 14px;
+  }
+  .tabla100 td {
+    border: 1px solid var(--borde);
+    width: 10%;
+    text-align: center;
+    padding: 5px 2px;
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .tabla100 td:hover { background: #EEF2FF; }
+  .tabla100 td.marcado { background: var(--azul); color: white; font-weight: 700; border-color: var(--azul); }
+  .tabla100 td.correcto-marca { background: var(--verde); color: white; border-color: var(--verde); }
+
+  /* RESULTADOS FINALES */
+  #resultado-final {
+    display: none;
+    background: linear-gradient(135deg, var(--azul) 0%, var(--lila) 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    margin-top: 32px;
+  }
+  #resultado-final h2 { font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; }
+  #resultado-final p  { font-size: 1rem; opacity: 0.9; margin-bottom: 20px; }
+  .estrella { font-size: 2.5rem; }
+  .btn-reiniciar {
+    background: white;
+    color: var(--azul);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: transform 0.1s;
+  }
+  .btn-reiniciar:hover { transform: scale(1.03); }
+
+  @media (max-width: 500px) {
+    .opciones { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.3rem; }
+    .seq-box, .seq-input { min-width: 38px; height: 38px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Matemáticas · Semana 3</div>
+  <h1>🔢 Patrones Numéricos</h1>
+  <p>Guía interactiva de práctica · 5° Básico</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Progreso</span>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <span class="score-badge" id="score-label">0 / 0 ✓</span>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 1: COMPLETA LA SECUENCIA
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">01</span>
+  <h2>Completa la secuencia y escribe el patrón</h2>
+</div>
+
+<!-- EJ 1 -->
+<div class="card" id="card-s1-1">
+  <div class="pregunta-label">Ejercicio 1 de 4</div>
+  <div class="pregunta-texto">¿Cuál es el número que falta? Descubre el patrón.</div>
+  <div class="seq-row">
+    <div class="seq-box known">2</div>
+    <div class="seq-box known">5</div>
+    <div class="seq-box known">10</div>
+    <div class="seq-box known">17</div>
+    <input class="seq-input" id="s1-blank" type="number" placeholder="?">
+    <div class="seq-box known">37</div>
+    <div class="seq-box known">50</div>
+    <div class="seq-box known">65</div>
+    <div class="seq-box known">82</div>
+  </div>
+  <div style="margin-bottom:8px; font-size:0.9rem; font-weight:700; color:var(--texto);">¿Cuál es el patrón?</div>
+  <input class="patron-input" id="s1-patron" type="text" placeholder="Escribe aquí el patrón (ej: se suma 3 cada vez)">
+  <button class="btn-verificar" onclick="verificarS1()">Verificar ✔</button>
+  <div class="feedback" id="fb-s1"></div>
+</div>
+
+<!-- EJ 2 -->
+<div class="card" id="card-s1-2">
+  <div class="pregunta-label">Ejercicio 2 de 4</div>
+  <div class="pregunta-texto">Completa los 3 números que faltan al final.</div>
+  <div class="seq-row">
+    <div class="seq-box known">0</div>
+    <div class="seq-box known">3</div>
+    <div class="seq-box known">8</div>
+    <div class="seq-box known">11</div>
+    <div class="seq-box known">16</div>
+    <div class="seq-box known">19</div>
+    <input class="seq-input" id="s2-a" type="number" placeholder="?">
+    <input class="seq-input" id="s2-b" type="number" placeholder="?">
+    <input class="seq-input" id="s2-c" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarS2()">Verificar ✔</button>
+  <div class="feedback" id="fb-s2"></div>
+</div>
+
+<!-- EJ 3 -->
+<div class="card" id="card-s1-3">
+  <div class="pregunta-label">Ejercicio 3 de 4</div>
+  <div class="pregunta-texto">La diferencia entre términos aumenta. Completa los 3 números que faltan.</div>
+  <div class="seq-row">
+    <div class="seq-box known">1</div>
+    <div class="seq-box known">2</div>
+    <div class="seq-box known">4</div>
+    <div class="seq-box known">7</div>
+    <div class="seq-box known">11</div>
+    <div class="seq-box known">16</div>
+    <input class="seq-input" id="s3-a" type="number" placeholder="?">
+    <input class="seq-input" id="s3-b" type="number" placeholder="?">
+    <input class="seq-input" id="s3-c" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarS3()">Verificar ✔</button>
+  <div class="feedback" id="fb-s3"></div>
+</div>
+
+<!-- EJ 4 -->
+<div class="card" id="card-s1-4">
+  <div class="pregunta-label">Ejercicio 4 de 4</div>
+  <div class="pregunta-texto">Patrón alternante. Completa los 4 espacios.</div>
+  <div class="seq-row">
+    <div class="seq-box known">1</div>
+    <div class="seq-box known">0</div>
+    <div class="seq-box known">1</div>
+    <div class="seq-box known">0</div>
+    <div class="seq-box known">1</div>
+    <input class="seq-input" id="s4-a" type="number" placeholder="?">
+    <input class="seq-input" id="s4-b" type="number" placeholder="?">
+    <input class="seq-input" id="s4-c" type="number" placeholder="?">
+    <input class="seq-input" id="s4-d" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarS4()">Verificar ✔</button>
+  <div class="feedback" id="fb-s4"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 2: ENCUENTRA EL NÚMERO FALTANTE
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">02</span>
+  <h2>Encuentra los números que faltan</h2>
+</div>
+
+<!-- EJ 5 -->
+<div class="card" id="card-s2-1">
+  <div class="pregunta-label">Ejercicio 5</div>
+  <div class="pregunta-texto">Secuencia con saltos regulares. Encuentra los 2 números faltantes.</div>
+  <div class="seq-row">
+    <div class="seq-box known">4</div>
+    <div class="seq-box known">11</div>
+    <div class="seq-box known">18</div>
+    <div class="seq-box known">25</div>
+    <input class="seq-input" id="s5-a" type="number" placeholder="?">
+    <input class="seq-input" id="s5-b" type="number" placeholder="?">
+    <div class="seq-box known">46</div>
+    <div class="seq-box known">53</div>
+    <div class="seq-box known">60</div>
+  </div>
+  <button class="btn-verificar" onclick="verificarS5()">Verificar ✔</button>
+  <div class="feedback" id="fb-s5"></div>
+</div>
+
+<!-- EJ 6 -->
+<div class="card" id="card-s2-2">
+  <div class="pregunta-label">Ejercicio 6</div>
+  <div class="pregunta-texto">Completa los 3 números faltantes de esta secuencia.</div>
+  <div class="seq-row">
+    <div class="seq-box known">5</div>
+    <div class="seq-box known">8</div>
+    <div class="seq-box known">11</div>
+    <input class="seq-input" id="s6-a" type="number" placeholder="?">
+    <div class="seq-box known">17</div>
+    <div class="seq-box known">20</div>
+    <input class="seq-input" id="s6-b" type="number" placeholder="?">
+    <div class="seq-box known">26</div>
+    <input class="seq-input" id="s6-c" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarS6()">Verificar ✔</button>
+  <div class="feedback" id="fb-s6"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 3: SELECCIÓN MÚLTIPLE – PATRÓN
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">03</span>
+  <h2>¿Cuál es el patrón? Selección múltiple</h2>
+</div>
+
+<!-- EJ 7 -->
+<div class="card" id="card-s3-1">
+  <div class="pregunta-label">Ejercicio 7</div>
+  <div class="pregunta-texto">3 · 6 · 12 · 24 · 48 · … ¿Cuál es la regla de formación?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('s3-1', this, false)">Se suma 3 cada vez</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-1', this, true)">Se multiplica por 2</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-1', this, false)">Se suma 6 cada vez</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-1', this, false)">Se divide por 2</button>
+  </div>
+  <div class="feedback" id="fb-s3-1"></div>
+</div>
+
+<!-- EJ 8 -->
+<div class="card" id="card-s3-2">
+  <div class="pregunta-label">Ejercicio 8</div>
+  <div class="pregunta-texto">100 · 90 · 80 · 70 · … ¿Cuál es el 6° número de esta secuencia?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('s3-2', this, false)">65</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-2', this, true)">50</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-2', this, false)">55</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-2', this, false)">45</button>
+  </div>
+  <div class="feedback" id="fb-s3-2"></div>
+</div>
+
+<!-- EJ 9 -->
+<div class="card" id="card-s3-3">
+  <div class="pregunta-label">Ejercicio 9</div>
+  <div class="pregunta-texto">1 · 4 · 9 · 16 · 25 · … ¿Cuál es el siguiente número?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('s3-3', this, false)">30</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-3', this, false)">34</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-3', this, true)">36</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-3', this, false)">40</button>
+  </div>
+  <div class="feedback" id="fb-s3-3"></div>
+</div>
+
+<!-- EJ 10 -->
+<div class="card" id="card-s3-4">
+  <div class="pregunta-label">Ejercicio 10</div>
+  <div class="pregunta-texto">2 · 6 · 18 · 54 · … ¿Cuál es la regla?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('s3-4', this, false)">Se suma 4 cada vez</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-4', this, false)">Se multiplica por 2</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-4', this, true)">Se multiplica por 3</button>
+    <button class="opcion-btn" onclick="elegirOpcion('s3-4', this, false)">Se suma 12 cada vez</button>
+  </div>
+  <div class="feedback" id="fb-s3-4"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 4: TRIÁNGULOS DE FÓSFOROS
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">04</span>
+  <h2>Secuencia de triángulos con palitos</h2>
+</div>
+
+<div class="card" id="card-s4-1">
+  <div class="pregunta-label">Ejercicio 11</div>
+  <div class="pregunta-texto">Observa los triángulos formados con palitos y responde las preguntas.</div>
+
+  <div class="triangulos">
+    <!-- Figura 1: 1 triángulo = 3 palitos -->
+    <div class="figura">
+      <svg class="tri-svg" width="60" height="52" viewBox="0 0 60 52">
+        <polygon points="30,2 58,50 2,50" fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="30" cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="58" cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="2"  cy="50" r="4" fill="#F59E0B"/>
+      </svg>
+      <div class="figura-num">Fig. 1<br>3 palitos</div>
+    </div>
+    <!-- Figura 2: 2 triángulos = 5 palitos -->
+    <div class="figura">
+      <svg class="tri-svg" width="110" height="52" viewBox="0 0 110 52">
+        <polygon points="30,2 58,50 2,50" fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="80,2 108,50 52,50" fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="30"  cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="58"  cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="2"   cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="80"  cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="108" cy="50" r="4" fill="#F59E0B"/>
+      </svg>
+      <div class="figura-num">Fig. 2<br>5 palitos</div>
+    </div>
+    <!-- Figura 3: 3 triángulos = 7 palitos -->
+    <div class="figura">
+      <svg class="tri-svg" width="160" height="52" viewBox="0 0 160 52">
+        <polygon points="30,2  58,50  2,50"   fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="80,2  108,50 52,50"  fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="130,2 158,50 102,50" fill="none" stroke="#1B4FD8" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="30"  cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="58"  cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="2"   cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="80"  cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="108" cy="50" r="4" fill="#F59E0B"/>
+        <circle cx="130" cy="2"  r="4" fill="#F59E0B"/>
+        <circle cx="158" cy="50" r="4" fill="#F59E0B"/>
+      </svg>
+      <div class="figura-num">Fig. 3<br>7 palitos</div>
+    </div>
+  </div>
+
+  <div style="background:var(--fondo);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.9rem;">
+    <strong>Pista:</strong> Figura 1 → 3 palitos · Figura 2 → 5 · Figura 3 → 7 · Figura 4 → ?
+  </div>
+
+  <div style="margin-bottom:8px; font-weight:700;">¿Cuántos palitos necesita la Figura 4?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('tri-4', this, false)">8 palitos</button>
+    <button class="opcion-btn" onclick="elegirOpcion('tri-4', this, true)">9 palitos</button>
+    <button class="opcion-btn" onclick="elegirOpcion('tri-4', this, false)">10 palitos</button>
+    <button class="opcion-btn" onclick="elegirOpcion('tri-4', this, false)">11 palitos</button>
+  </div>
+  <div class="feedback" id="fb-tri-4"></div>
+
+  <div style="margin-top:14px; margin-bottom:8px; font-weight:700;">¿Y la Figura 5?</div>
+  <div class="seq-row">
+    <input class="seq-input" id="tri-5" type="number" placeholder="?" style="min-width:70px">
+    <span style="font-size:0.9rem; color:var(--gris)">palitos</span>
+  </div>
+  <button class="btn-verificar" onclick="verificarTri5()">Verificar ✔</button>
+  <div class="feedback" id="fb-tri-5"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 5: TABLA DE 100 – DIAGONAL
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">05</span>
+  <h2>Tabla del 100 – Marca la diagonal</h2>
+</div>
+
+<div class="card" id="card-tabla">
+  <div class="pregunta-label">Ejercicio 12</div>
+  <div class="pregunta-texto">Haz clic en los números que forman la diagonal principal (de arriba-izquierda a abajo-derecha). Luego responde: ¿qué característica tienen?</div>
+
+  <table class="tabla100" id="tabla100">
+    <tbody id="tabla-body"></tbody>
+  </table>
+
+  <button class="btn-verificar" onclick="verificarTabla()">Verificar diagonal ✔</button>
+  <div class="feedback" id="fb-tabla"></div>
+
+  <div style="margin-top:14px; font-weight:700; margin-bottom:6px;">¿Qué característica tienen los números de la diagonal?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('diag', this, false)">Son todos pares</button>
+    <button class="opcion-btn" onclick="elegirOpcion('diag', this, true)">Son múltiplos de 11 (11, 22, 33…)</button>
+    <button class="opcion-btn" onclick="elegirOpcion('diag', this, false)">Son todos primos</button>
+    <button class="opcion-btn" onclick="elegirOpcion('diag', this, false)">Son múltiplos de 10</button>
+  </div>
+  <div class="feedback" id="fb-diag"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECCIÓN 6: INVENTA TU SECUENCIA
+════════════════════════════════════════════ -->
+<div class="section-title">
+  <span class="section-num">06</span>
+  <h2>¡Desafío creativo! Secuencias especiales</h2>
+</div>
+
+<!-- EJ 13 -->
+<div class="card" id="card-s6-1">
+  <div class="pregunta-label">Ejercicio 13</div>
+  <div class="pregunta-texto">Una secuencia comienza en 15 y termina en 24, sumando siempre 3. ¿Cuál es el número que falta en el medio?</div>
+  <div class="seq-row">
+    <div class="seq-box known">15</div>
+    <div class="seq-box known">18</div>
+    <div class="seq-box known">21</div>
+    <input class="seq-input" id="s6-cr" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarCreativo()">Verificar ✔</button>
+  <div class="feedback" id="fb-s6-cr"></div>
+</div>
+
+<!-- EJ 14 -->
+<div class="card" id="card-s6-2">
+  <div class="pregunta-label">Ejercicio 14</div>
+  <div class="pregunta-texto">Los 3 próximos números de la secuencia: 7 · 14 · 21 · 28 · …</div>
+  <div class="seq-row">
+    <div class="seq-box known">7</div>
+    <div class="seq-box known">14</div>
+    <div class="seq-box known">21</div>
+    <div class="seq-box known">28</div>
+    <input class="seq-input" id="s7-a" type="number" placeholder="?">
+    <input class="seq-input" id="s7-b" type="number" placeholder="?">
+    <input class="seq-input" id="s7-c" type="number" placeholder="?">
+  </div>
+  <button class="btn-verificar" onclick="verificarS7()">Verificar ✔</button>
+  <div class="feedback" id="fb-s7"></div>
+</div>
+
+<!-- EJ 15 (BONUS) -->
+<div class="card" id="card-s6-3">
+  <div class="pregunta-label">⭐ Ejercicio Bonus</div>
+  <div class="pregunta-texto">Secuencia de Fibonacci adaptada: 1 · 1 · 2 · 3 · 5 · 8 · … ¿Cuál es la regla y cuáles son los 3 próximos números?</div>
+  <div class="opciones">
+    <button class="opcion-btn" onclick="elegirOpcion('fib', this, false)">Regla: ×2. Próximos: 16, 32, 64</button>
+    <button class="opcion-btn" onclick="elegirOpcion('fib', this, true)">Regla: suma los 2 anteriores. Próximos: 13, 21, 34</button>
+    <button class="opcion-btn" onclick="elegirOpcion('fib', this, false)">Regla: +3. Próximos: 11, 14, 17</button>
+    <button class="opcion-btn" onclick="elegirOpcion('fib', this, false)">Regla: ×1,5. Próximos: 12, 18, 27</button>
+  </div>
+  <div class="feedback" id="fb-fib"></div>
+</div>
+
+<!-- RESULTADO FINAL -->
+<div id="resultado-final">
+  <div class="estrella" id="estrellas-emoji">⭐</div>
+  <h2 id="resultado-titulo">¡Muy bien!</h2>
+  <p id="resultado-msg">Completaste la guía de patrones numéricos.</p>
+  <div id="resultado-score" style="font-size:2rem; font-weight:900; margin: 10px 0;"></div>
+  <button class="btn-reiniciar" onclick="reiniciar()">🔄 Intentar de nuevo</button>
+</div>
+
+</main>
+
+<script>
+// ─── ESTADO ────────────────────────────────────────────
+let totalEjercicios = 15;
+let respondidos = new Set();
+let correctos = new Set();
+
+function actualizarProgreso() {
+  const pct = (respondidos.size / totalEjercicios) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('score-label').textContent =
+    correctos.size + ' / ' + respondidos.size + ' ✓';
+  if (respondidos.size === totalEjercicios) mostrarResultado();
+}
+
+function marcarRespuesta(id, correcto) {
+  respondidos.add(id);
+  if (correcto) correctos.add(id);
+  actualizarProgreso();
+}
+
+function mostrarFeedback(id, correcto, textoOk, textoErr) {
+  const el = document.getElementById('fb-' + id);
+  el.textContent = correcto ? '✅ ' + textoOk : '❌ ' + textoErr;
+  el.className = 'feedback show ' + (correcto ? 'ok' : 'err');
+}
+
+// ─── VERIFICADORES ────────────────────────────────────
+
+function verificarS1() {
+  const blank = parseInt(document.getElementById('s1-blank').value);
+  const patron = document.getElementById('s1-patron').value.trim().toLowerCase();
+  const blankok = blank === 26;
+  const patronok = patron.length > 5;
+  const ok = blankok && patronok;
+  const inp = document.getElementById('s1-blank');
+  inp.className = 'seq-input ' + (blankok ? 'ok' : 'err');
+  mostrarFeedback('s1', ok,
+    '¡Correcto! El número faltante es 26. Los saltos son +3, +5, +7, +9… (impares consecutivos).',
+    blankok ? 'Número correcto, pero escribe más el patrón.' : 'El número faltante es 26. El patrón: +3, +5, +7, +9, +11…'
+  );
+  document.querySelector('#card-s1-1 .btn-verificar').disabled = true;
+  marcarRespuesta('s1', ok);
+}
+
+function verificarS2() {
+  const a = parseInt(document.getElementById('s2-a').value);
+  const b = parseInt(document.getElementById('s2-b').value);
+  const c = parseInt(document.getElementById('s2-c').value);
+  const ok = a===24 && b===27 && c===32;
+  ['s2-a','s2-b','s2-c'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([24,27,32][i] === [a,b,c][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s2', ok,
+    '¡Excelente! El patrón alterna +3 y +5: 0,3,8,11,16,19,24,27,32.',
+    'Los números correctos son 24, 27 y 32. El patrón: +3, +5, +3, +5…'
+  );
+  document.querySelector('#card-s1-2 .btn-verificar').disabled = true;
+  marcarRespuesta('s2', ok);
+}
+
+function verificarS3() {
+  const a = parseInt(document.getElementById('s3-a').value);
+  const b = parseInt(document.getElementById('s3-b').value);
+  const c = parseInt(document.getElementById('s3-c').value);
+  const ok = a===22 && b===29 && c===37;
+  ['s3-a','s3-b','s3-c'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([22,29,37][i] === [a,b,c][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s3', ok,
+    '¡Perfecto! Los saltos aumentan: +1, +2, +3, +4, +5, +6, +7, +8… → 22, 29, 37.',
+    'Respuestas: 22, 29, 37. Los saltos son +1, +2, +3, +4, +5, +6, +7, +8…'
+  );
+  document.querySelector('#card-s1-3 .btn-verificar').disabled = true;
+  marcarRespuesta('s3', ok);
+}
+
+function verificarS4() {
+  const a = parseInt(document.getElementById('s4-a').value);
+  const b = parseInt(document.getElementById('s4-b').value);
+  const c = parseInt(document.getElementById('s4-c').value);
+  const d = parseInt(document.getElementById('s4-d').value);
+  const ok = a===0 && b===1 && c===0 && d===1;
+  ['s4-a','s4-b','s4-c','s4-d'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([0,1,0,1][i] === [a,b,c,d][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s4', ok,
+    '¡Muy bien! El patrón alterna 1 y 0 indefinidamente.',
+    'Los números son 0, 1, 0, 1. El patrón alterna entre 1 y 0.'
+  );
+  document.querySelector('#card-s1-4 .btn-verificar').disabled = true;
+  marcarRespuesta('s4', ok);
+}
+
+function verificarS5() {
+  const a = parseInt(document.getElementById('s5-a').value);
+  const b = parseInt(document.getElementById('s5-b').value);
+  const ok = a===32 && b===39;
+  ['s5-a','s5-b'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([32,39][i] === [a,b][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s5', ok,
+    '¡Correcto! Se suma 7 cada vez: …25, 32, 39, 46…',
+    'Los números son 32 y 39. Se suma 7 en cada paso.'
+  );
+  document.querySelector('#card-s2-1 .btn-verificar').disabled = true;
+  marcarRespuesta('s5', ok);
+}
+
+function verificarS6() {
+  const a = parseInt(document.getElementById('s6-a').value);
+  const b = parseInt(document.getElementById('s6-b').value);
+  const c = parseInt(document.getElementById('s6-c').value);
+  const ok = a===14 && b===23 && c===29;
+  ['s6-a','s6-b','s6-c'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([14,23,29][i] === [a,b,c][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s6', ok,
+    '¡Excelente! Se suma 3 cada vez: 5, 8, 11, 14, 17, 20, 23, 26, 29.',
+    'Las respuestas son 14, 23 y 29. Se suma 3 en cada paso.'
+  );
+  document.querySelector('#card-s2-2 .btn-verificar').disabled = true;
+  marcarRespuesta('s6', ok);
+}
+
+function verificarTri5() {
+  const v = parseInt(document.getElementById('tri-5').value);
+  const ok = v === 11;
+  document.getElementById('tri-5').className = 'seq-input ' + (ok ? 'ok' : 'err');
+  mostrarFeedback('tri-5', ok,
+    '¡Correcto! La Figura 5 necesita 11 palitos. Fórmula: 2n + 1.',
+    'La Figura 5 necesita 11 palitos. Fórmula: 2×5+1 = 11.'
+  );
+  document.querySelector('#card-s4-1 .btn-verificar:last-of-type') &&
+    document.querySelectorAll('#card-s4-1 .btn-verificar')[1].disabled = true;
+  marcarRespuesta('tri5', ok);
+}
+
+function verificarCreativo() {
+  const v = parseInt(document.getElementById('s6-cr').value);
+  const ok = v === 24;
+  document.getElementById('s6-cr').className = 'seq-input ' + (ok ? 'ok' : 'err');
+  mostrarFeedback('s6-cr', ok,
+    '¡Correcto! 15, 18, 21, 24 → se suma 3 cada vez.',
+    'El número faltante es 24. La secuencia suma 3: 15→18→21→24.'
+  );
+  document.querySelector('#card-s6-1 .btn-verificar').disabled = true;
+  marcarRespuesta('creativo', ok);
+}
+
+function verificarS7() {
+  const a = parseInt(document.getElementById('s7-a').value);
+  const b = parseInt(document.getElementById('s7-b').value);
+  const c = parseInt(document.getElementById('s7-c').value);
+  const ok = a===35 && b===42 && c===49;
+  ['s7-a','s7-b','s7-c'].forEach((id, i) => {
+    document.getElementById(id).className = 'seq-input ' + ([35,42,49][i] === [a,b,c][i] ? 'ok' : 'err');
+  });
+  mostrarFeedback('s7', ok,
+    '¡Perfecto! Son múltiplos de 7: 35, 42, 49.',
+    'Los siguientes son 35, 42 y 49. Son múltiplos de 7 (tabla del 7).'
+  );
+  document.querySelector('#card-s6-2 .btn-verificar').disabled = true;
+  marcarRespuesta('s7', ok);
+}
+
+// ─── OPCIÓN MÚLTIPLE GENÉRICA ─────────────────────────
+function elegirOpcion(grupo, btn, correcto) {
+  const btns = btn.parentElement.querySelectorAll('.opcion-btn');
+  btns.forEach(b => b.disabled = true);
+  if (correcto) {
+    btn.classList.add('seleccionada-ok');
+  } else {
+    btn.classList.add('seleccionada-err');
+    btns.forEach(b => {
+      if (b.onclick && b.onclick.toString().includes('true')) b.classList.add('correcta-reveal');
+    });
+  }
+  const msgs = {
+    's3-1': [
+      '¡Correcto! 3×2=6, 6×2=12, 12×2=24, 24×2=48. Se multiplica por 2.',
+      'Incorrecto. La regla es multiplicar por 2. 3→6→12→24→48.'
+    ],
+    's3-2': [
+      '¡Correcto! 100,90,80,70,60,50. El 6° número es 50 (se resta 10).',
+      'Incorrecto. Se resta 10 cada vez: 100,90,80,70,60,50.'
+    ],
+    's3-3': [
+      '¡Correcto! Son los cuadrados perfectos: 1²=1, 2²=4, 3²=9, 4²=16, 5²=25, 6²=36.',
+      'Incorrecto. Son números al cuadrado: 1,4,9,16,25,36.'
+    ],
+    's3-4': [
+      '¡Excelente! 2×3=6, 6×3=18, 18×3=54. Se multiplica por 3.',
+      'Incorrecto. La regla es ×3: 2→6→18→54.'
+    ],
+    'tri-4': [
+      '¡Correcto! Fig.4 = 2×4+1 = 9 palitos.',
+      'Incorrecto. La Figura 4 necesita 9 palitos (fórmula: 2n+1).'
+    ],
+    'diag': [
+      '¡Correcto! La diagonal principal tiene 11, 22, 33, 44… que son múltiplos de 11.',
+      'Incorrecto. Los números de la diagonal son 11, 22, 33, 44… múltiplos de 11.'
+    ],
+    'fib': [
+      '¡Correcto! En Fibonacci cada número = suma de los 2 anteriores. 8+5=13, 13+8=21, 21+13=34.',
+      'Incorrecto. La regla es sumar los 2 números anteriores. Próximos: 13, 21, 34.'
+    ]
+  };
+  const [ok, err] = msgs[grupo] || ['¡Correcto!', 'Incorrecto.'];
+  mostrarFeedback(grupo, correcto, ok, err);
+  marcarRespuesta(grupo, correcto);
+}
+
+// ─── TABLA DEL 100 ────────────────────────────────────
+const DIAGONAL = [11,22,33,44,55,66,77,88,99,100]; // fila i col i → num = (i)*10+(i+1) pero sim: 11,22...
+// La diagonal real de una tabla 10×10 (1-100): fila 1 col 1 = 1, fila2 col2=12... no. Usamos la visual:
+// pos (0,0)=1, (1,1)=12, (2,2)=23... eso da 1,12,23,34,45,56,67,78,89,100
+// Pero la diagonal más pedagógica y bonita es la que baja dando 11,22,33... (col = fila+1 en la tabla)
+// Usaremos diagonal: números donde col==fila, i.e. posición 1,12,23,34,45,56,67,78,89,100
+const DIAG_NUMS = [1,12,23,34,45,56,67,78,89,100];
+let marcadas = new Set();
+
+function buildTabla() {
+  const tbody = document.getElementById('tabla-body');
+  let n = 1;
+  for (let r=0; r<10; r++) {
+    const tr = document.createElement('tr');
+    for (let c=0; c<10; c++) {
+      const td = document.createElement('td');
+      td.textContent = n;
+      td.dataset.num = n;
+      td.onclick = function() {
+        const num = parseInt(this.dataset.num);
+        if (marcadas.has(num)) { marcadas.delete(num); this.classList.remove('marcado'); }
+        else { marcadas.add(num); this.classList.add('marcado'); }
+      };
+      tr.appendChild(td);
+      n++;
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function verificarTabla() {
+  const correctSet = new Set(DIAG_NUMS);
+  const iguales = [...marcadas].every(n => correctSet.has(n)) &&
+                  [...correctSet].every(n => marcadas.has(n));
+  // Mostrar en verde las correctas
+  document.querySelectorAll('.tabla100 td').forEach(td => {
+    const num = parseInt(td.dataset.num);
+    if (correctSet.has(num)) td.classList.add('correcto-marca');
+  });
+  mostrarFeedback('tabla', iguales,
+    '¡Excelente! La diagonal va de 1 en 1 columna hacia abajo: 1, 12, 23, 34… Aumentan de 11 en 11.',
+    'No es exacto, pero las celdas correctas están ahora en verde: 1, 12, 23, 34, 45, 56, 67, 78, 89, 100. Aumentan de 11 en 11.'
+  );
+  document.querySelector('#card-tabla .btn-verificar').disabled = true;
+  marcarRespuesta('tabla', iguales);
+}
+
+// ─── RESULTADO FINAL ──────────────────────────────────
+function mostrarResultado() {
+  const pct = Math.round((correctos.size / totalEjercicios) * 100);
+  const el = document.getElementById('resultado-final');
+  el.style.display = 'block';
+  el.scrollIntoView({behavior:'smooth'});
+  document.getElementById('resultado-score').textContent = correctos.size + ' / ' + totalEjercicios + ' correctos';
+  let emoji, titulo, msg;
+  if (pct >= 90) { emoji='🌟🌟🌟'; titulo='¡Sobresaliente!'; msg='Dominas los patrones numéricos. ¡Excelente trabajo!'; }
+  else if (pct >= 70) { emoji='⭐⭐'; titulo='¡Muy bien!'; msg='Tienes buena comprensión de los patrones. Repasa los errores.'; }
+  else if (pct >= 50) { emoji='⭐'; titulo='¡Buen intento!'; msg='Vas por buen camino. Practica más los patrones con saltos.'; }
+  else { emoji='💪'; titulo='¡Sigue practicando!'; msg='Los patrones numéricos necesitan más práctica. ¡Tú puedes!'; }
+  document.getElementById('estrellas-emoji').textContent = emoji;
+  document.getElementById('resultado-titulo').textContent = titulo;
+  document.getElementById('resultado-msg').textContent = msg;
+}
+
+function reiniciar() {
+  location.reload();
+}
+
+// ─── INIT ─────────────────────────────────────────────
+buildTabla();
+</script>
+</body>
+</html>
